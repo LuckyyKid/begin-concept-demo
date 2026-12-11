@@ -1,15 +1,15 @@
-/* Feuille de style unique de la démo. Style verre sur fond sombre teinté bois.
-   Les six premières variables sont les couleurs de l'entreprise : palette provisoire
-   (noyer très sombre et accent cuivre), à remplacer par la charte réelle quand on l'aura. */
+/* Feuille de style unique de la démo. Style verre sur fond sombre.
+   Les six premières variables sont les couleurs de l'entreprise : accent rouge tiré
+   du site begin-concept.com (#eb4b3e dans sa feuille de style, #ef4937 dans le logo). */
 
 :root {
   /* RÉGLAGES : couleurs de l'entreprise */
-  --fond: #0c0806;
-  --profond: #2b1a10;
-  --vif: #e08a4f;
-  --pale: #f3c3a0;
-  --encre: #140d09;
-  --halo: 224, 138, 79;
+  --fond: #0c0908;
+  --profond: #3a1612;
+  --vif: #eb4b3e;
+  --pale: #f7aaa1;
+  --encre: #140e0d;
+  --halo: 235, 75, 62;
 
   --verre: rgba(255, 255, 255, 0.06);
   --verre-bord: rgba(255, 255, 255, 0.14);
@@ -161,19 +161,15 @@ h3 {
   font-size: 19px;
   white-space: nowrap;
 }
-.logo-marque {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--vif), var(--profond));
-  font-size: 15px;
-  font-weight: 600;
-  color: #fff;
+.logo-image {
+  display: block;
+  height: 46px;
+  width: auto;
 }
 .logo small {
   display: block;
+  padding-left: 12px;
+  border-left: 1px solid var(--verre-bord);
   font-family: var(--police-texte), sans-serif;
   font-size: 13px;
   color: var(--texte3);

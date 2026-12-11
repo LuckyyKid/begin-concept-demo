@@ -22,11 +22,9 @@ export default function BarreHaut() {
   return (
     <header className="barre">
       <Link href="/" className="logo">
-        <span className="logo-marque">BC</span>
-        <span>
-          Bégin Concept
-          <small>Dossiers de projet</small>
-        </span>
+        {/* Logo officiel, fichier logo_blanc.png du site begin-concept.com, non modifié */}
+        <img src="/logo-begin-concept.png" alt="Bégin Concept, ébénisterie et meuble muséal" className="logo-image" />
+        <small>Dossiers de projet</small>
       </Link>
       <nav className="onglets verre" aria-label="Vues de la démo">
         <Link href="/demandes" className={classe("/demandes")}>
