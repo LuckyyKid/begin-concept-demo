@@ -41,28 +41,40 @@ Importer le dossier ; Vercel détecte Next.js. Aucun réglage à changer.
 
 ## Où trouver quoi
 
-| Fichier | Rôle |
+| Fichier ou dossier | Rôle |
 |---|---|
-| `lib/reglages.ts` | Date de la démo, taux horaires, prix des matériaux, destinataires des SMS. Tout ce qu'on ajuste. |
+| `lib/reglages.ts` | Date de la démo, taux horaires, prix des matériaux, taxes, destinataires des SMS. Tout ce qu'on ajuste. |
 | `lib/types.ts` | Forme des données : dossier, élément, révision, change order. |
 | `lib/donnees.ts` | Jeu de données fictives (six dossiers). |
 | `lib/courriels.ts` | Courriels fictifs en attente dans la boîte. |
+| `lib/actions.ts` | Toutes les actions de la démo (traiter un courriel, approuver, change order, fabrication), en fonctions simples. |
+| `lib/elements.ts` | Lectures d'un élément : révision courante, matériaux en mots, état vu par le client. |
 | `lib/analyseCourriel.ts` | Lecture d'un courriel, création du dossier, texte du SMS. |
 | `lib/debitage.ts` | Liste de débitage d'un élément (panneaux et accessoires). |
 | `lib/estimation.ts` | Estimation d'un élément et d'un dossier, à partir du débitage. |
 | `lib/changeOrder.ts` | Chiffrage d'un change order (prix et jours). |
 | `lib/calendrier.ts` | Avancement prévu contre réel, écart en jours. |
 | `lib/dxf.ts` | Export DXF des panneaux à découper. |
-| `components/EtatDemo.tsx` | État partagé et toutes les actions (approuver, accepter un change order…). |
-| `components/DessinTechnique.tsx` | Dessin 2D coté, tracé depuis les dimensions. |
-| `components/Rendu3D.tsx` | Scène 3D interactive (Three.js) tirée des dimensions et matériaux. |
-| `components/dossier/` | Les onglets du dossier. |
+| `lib/format.ts` | Dates, montants, dimensions et nombres écrits à la française. |
+| `components/EtatDemo.tsx` | État partagé : branche `lib/actions.ts` sur React et garde les données dans le navigateur. |
+| `components/structure/` | Fond, bandeau de prototype, barre du haut (logo officiel), pied de page. |
+| `components/interface/` | Pièces réutilisées : état, jauge, personne, titre de page, ligne, échantillon d'essence, cartel. |
+| `components/dossier/` | En-tête du dossier (compte à rebours), action principale et les onglets du dossier. |
+| `components/dessins/` | Visionneuse, dessin technique 2D coté et rendu 3D (Three.js). |
+| `components/demandes/` | Traitement d'un courriel étape par étape et téléphone qui reçoit le SMS. |
+| `components/suivi/` | Approbation des dessins sur le rendu 3D et change order à accepter, côté client. |
+| `components/atelier/` | Liste de débitage d'un élément et export DXF. |
 | `app/` | Les pages : `/` dossiers, `/demandes`, `/dossiers/[id]`, `/atelier`, `/atelier/[id]`, `/suivi`, `/suivi/[code]`. |
+| `app/globals.css` | Couleurs de l'entreprise, échelles de tailles et d'espacements, fond et verre. |
+| `app/styles/` | Une feuille par rôle : structure, pièces, dossier, dessins, demandes. |
 
-Trajet d'une action typique : clic sur « Approuver » dans `app/suivi/[code]/page.tsx`, puis `approuverElement`
-dans `components/EtatDemo.tsx`, qui verrouille la révision, passe le dossier à « prêt à produire » et ajoute l'avis à l'atelier.
+Trajet d'une action typique : clic sur « Approuver » dans `components/suivi/ApprobationDessins.tsx`, puis `approuverElement`
+dans `components/EtatDemo.tsx`, qui appelle `approuverElement` de `lib/actions.ts` : la révision est verrouillée,
+le dossier passe à « prêt à produire » et l'avis à l'atelier est ajouté.
 
-## Couleurs
+## Couleurs et polices
 
-Palette provisoire (noyer très sombre, accent cuivre) : aucune charte publique n'a été trouvée.
-Les six variables en tête de `app/globals.css` se remplacent par les couleurs réelles de l'entreprise.
+Couleurs et polices du site officiel begin-concept.com : accent rouge `#eb4b3e`, Playfair Display pour les titres,
+Barlow pour le texte, Barlow Condensed pour les codes. Logo et favicon : fichiers officiels du site, non modifiés.
+Le rouge de la marque sert d'accent (focus, épingles, boutons secondaires) ; il n'est jamais utilisé pour un état,
+pour ne pas être confondu avec un retard (rosé). Les réglages sont en tête de `app/globals.css`.

@@ -241,5 +241,5 @@ export default function Rendu3D({ element }: { element: Element }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signature]);
 
-  return <div ref={conteneur} style={{ position: "absolute", inset: 0 }} />;
+  return <div ref={conteneur} className="scene-3d" />;
 }

@@ -1,0 +1,123 @@
+/* Visionneuse des dessins : la planche (dessin technique sur papier) et la salle (rendu 3D),
+   épingles d'annotation et approbation. Composants : components/dessins/, components/suivi/ApprobationDessins.tsx. */
+
+.barre-outils {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2) var(--e3);
+  align-items: center;
+  margin-bottom: var(--e3);
+}
+.barre-outils .segments {
+  margin-bottom: 0;
+}
+
+.visionneuse {
+  position: relative;
+  border-radius: var(--rayon-petit);
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+}
+/* La planche : papier clair, comme un dessin d'atelier imprimé. */
+.visionneuse.planche {
+  background: #f4efe6;
+}
+.visionneuse.planche.en-annotation {
+  cursor: crosshair;
+}
+.visionneuse svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.visionneuse svg text {
+  font-family: var(--police-texte), sans-serif;
+}
+/* La salle : fond sombre et chaud, comme une salle d'exposition éclairée. */
+.visionneuse.salle {
+  background: radial-gradient(circle at 50% 30%, #3a2622, #110c0b 75%);
+}
+.scene-3d {
+  position: absolute;
+  inset: 0;
+}
+.visionneuse canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  cursor: grab;
+}
+.cartouche {
+  position: absolute;
+  left: var(--e3);
+  bottom: var(--e3);
+  padding: var(--e1) var(--e3);
+  border-radius: var(--rayon-petit);
+  background: rgba(0, 0, 0, 0.55);
+  font-size: var(--t-petit);
+  color: #fff;
+}
+
+/* Épingles numérotées posées sur le dessin */
+.epingle {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--vif);
+  color: #fff;
+  font-size: var(--t-petit);
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85);
+}
+.epingle.nouvelle {
+  background: #fff;
+  color: var(--encre);
+}
+.epingle.dans-liste {
+  position: static;
+  transform: none;
+  flex: none;
+  box-shadow: none;
+}
+
+.saisie-note {
+  display: flex;
+  gap: var(--e2);
+  margin-top: var(--e3);
+}
+.liste-notes {
+  margin-top: var(--e3);
+}
+
+.pied-approbation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e3);
+  align-items: center;
+  margin-top: var(--e4);
+}
+
+@media (max-width: 640px) {
+  .visionneuse {
+    aspect-ratio: 4 / 3;
+  }
+  .cartouche {
+    left: var(--e2);
+    right: var(--e2);
+    bottom: var(--e2);
+  }
+  .saisie-note {
+    flex-direction: column;
+  }
+  .pied-approbation .bouton {
+    width: 100%;
+    white-space: normal;
+    height: auto;
+    min-height: 46px;
+    padding: var(--e2) var(--e4);
+  }
+}

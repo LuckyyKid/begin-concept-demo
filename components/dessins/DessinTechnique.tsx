@@ -8,8 +8,11 @@ import type { Element } from "@/lib/types";
 
 const LARGEUR_CADRE = 1000;
 const HAUTEUR_CADRE = 625;
-const ENCRE = "#2b2219";
-const COTE = "#9a4f1f";
+const ENCRE = "#231c18"; // trait du dessin, brun très foncé
+const COTE = "#b3362b"; // cotes dans le rouge de la marque, assombri pour rester lisible sur le papier
+const PAPIER = "#f4efe6"; // fond de la planche, aussi utilisé pour le socle plein des vitrines
+const GRILLE = "#e3dccf";
+const CARTOUCHE = "#fffaf2";
 
 interface Props {
   element: Element;
@@ -127,7 +130,7 @@ export default function DessinTechnique({ element, numeroDossier, revision }: Pr
     <svg viewBox={"0 0 " + LARGEUR_CADRE + " " + HAUTEUR_CADRE} role="img" aria-label={"Dessin technique de " + element.nom}>
       <defs>
         <pattern id="grille" width="25" height="25" patternUnits="userSpaceOnUse">
-          <path d="M 25 0 L 0 0 0 25" fill="none" stroke="#e3dccf" strokeWidth="0.6" />
+          <path d="M 25 0 L 0 0 0 25" fill="none" stroke={GRILLE} strokeWidth="0.6" />
         </pattern>
       </defs>
       <rect width={LARGEUR_CADRE} height={HAUTEUR_CADRE} fill="url(#grille)" />
@@ -144,7 +147,7 @@ export default function DessinTechnique({ element, numeroDossier, revision }: Pr
 
       {/* Face */}
       <rect x={faceX} y={faceHaut} width={faceL} height={faceH} fill={estVitrine ? "rgba(120,170,190,0.12)" : "none"} stroke={ENCRE} strokeWidth={2} />
-      {estVitrine && <rect x={faceX} y={ligneVitrine} width={faceL} height={sol - ligneVitrine} fill="#f4efe6" stroke={ENCRE} strokeWidth={2} />}
+      {estVitrine && <rect x={faceX} y={ligneVitrine} width={faceL} height={sol - ligneVitrine} fill={PAPIER} stroke={ENCRE} strokeWidth={2} />}
       {details()}
       {dessinerObjet(faceX, faceL, false)}
       <CoteHorizontale x1={faceX} x2={faceX + faceL} y={sol + 34} valeur={largeur} />
@@ -152,13 +155,13 @@ export default function DessinTechnique({ element, numeroDossier, revision }: Pr
 
       {/* Côté */}
       <rect x={coteX} y={faceHaut} width={coteP} height={faceH} fill={estVitrine ? "rgba(120,170,190,0.12)" : "none"} stroke={ENCRE} strokeWidth={2} />
-      {estVitrine && <rect x={coteX} y={ligneVitrine} width={coteP} height={sol - ligneVitrine} fill="#f4efe6" stroke={ENCRE} strokeWidth={2} />}
+      {estVitrine && <rect x={coteX} y={ligneVitrine} width={coteP} height={sol - ligneVitrine} fill={PAPIER} stroke={ENCRE} strokeWidth={2} />}
       {dessinerObjet(coteX, coteP, true)}
       <CoteHorizontale x1={coteX} x2={coteX + coteP} y={sol + 34} valeur={profondeur} />
 
       {/* Cartouche */}
       <g fontSize={12} fill={ENCRE}>
-        <rect x={630} y={566} width={350} height={48} fill="#fffaf2" stroke={ENCRE} strokeWidth={1} />
+        <rect x={630} y={566} width={350} height={48} fill={CARTOUCHE} stroke={ENCRE} strokeWidth={1} />
         <text x={640} y={584} fontWeight={600}>
           {numeroDossier} {element.code} rév. {revision}
         </text>

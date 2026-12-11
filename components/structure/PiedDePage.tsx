@@ -1,10 +1,10 @@
 "use client";
 
-// Pied de page : rappel de la date fictive de la démo et remise à zéro des données.
+// Pied de page : rappel de la date fictive de la démo, mention du prototype et remise à zéro des données.
 
+import { useDemo } from "@/components/EtatDemo";
 import { dateLisible } from "@/lib/format";
 import { DATE_DE_LA_DEMO } from "@/lib/reglages";
-import { useDemo } from "./EtatDemo";
 
 export default function PiedDePage() {
   const { reinitialiser } = useDemo();
@@ -21,7 +21,7 @@ export default function PiedDePage() {
       <span>
         Démo datée du {dateLisible(DATE_DE_LA_DEMO)}. Prototype indépendant créé par TDIA, données fictives, aucune connexion aux systèmes de l'entreprise.
       </span>
-      <button className="lien" onClick={confirmerReinitialisation}>
+      <button className="bouton discret petit" onClick={confirmerReinitialisation}>
         Réinitialiser la démo
       </button>
     </footer>

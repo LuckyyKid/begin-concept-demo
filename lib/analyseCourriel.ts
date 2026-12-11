@@ -2,7 +2,7 @@
 // 1. analyserCourriel lit le texte et repère le client, les pièces demandées, l'échéance et les matériaux ;
 // 2. creerDossier transforme cette analyse en dossier de projet, pièces jointes rattachées ;
 // 3. texteSms rédige le résumé envoyé au propriétaire et au gestionnaire de projets.
-// Appelé par l'écran Demandes (components/TraitementCourriel.tsx).
+// Appelé par lib/actions.ts (traiterCourriel), lui-même déclenché depuis l'écran Demandes.
 
 import { ajouterJours, dateLisible, joursAvant } from "./format";
 import { DATE_DE_LA_DEMO } from "./reglages";

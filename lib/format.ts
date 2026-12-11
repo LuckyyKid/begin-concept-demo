@@ -59,3 +59,21 @@ export function maintenant(): string {
   const heure = new Date().toTimeString().slice(0, 5);
   return DATE_DE_LA_DEMO + "T" + heure;
 }
+
+// « dessins en validation » devient « Dessins en validation ».
+export function premiereMajuscule(texte: string): string {
+  return texte.charAt(0).toUpperCase() + texte.slice(1);
+}
+
+// Montant avec son signe : « +1 250 $ » ou « -300 $ ». Sert aux écarts de prix des change orders.
+export function argentSigne(montant: number): string {
+  if (montant >= 0) {
+    return "+" + argent(montant);
+  }
+  return argent(montant);
+}
+
+// Nombre à une décimale au plus, à la française : 2.7 devient « 2,7 ». Sert aux heures et aux mètres.
+export function decimal(nombre: number): string {
+  return nombre.toLocaleString("fr-CA", { maximumFractionDigits: 1 });
+}

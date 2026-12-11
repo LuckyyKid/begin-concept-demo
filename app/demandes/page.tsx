@@ -5,11 +5,42 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useDemo, type ResultatTraitement } from "@/components/EtatDemo";
-import { EtatStatut, Personne } from "@/components/Petits";
-import TraitementCourriel from "@/components/TraitementCourriel";
+import TraitementCourriel from "@/components/demandes/TraitementCourriel";
+import { useDemo } from "@/components/EtatDemo";
+import { EtatStatut } from "@/components/interface/Etat";
+import Ligne from "@/components/interface/Ligne";
+import Personne from "@/components/interface/Personne";
+import TitrePage from "@/components/interface/TitrePage";
+import type { ResultatTraitement } from "@/lib/actions";
 import { dateHeureLisible, dateLisible } from "@/lib/format";
-import type { Courriel } from "@/lib/types";
+import type { Courriel, Dossier } from "@/lib/types";
+
+function LigneDemande({ dossier }: { dossier: Dossier }) {
+  let provenance = ", par téléphone";
+  if (dossier.courrielOrigine) {
+    provenance = ", adressée à : " + dossier.courrielOrigine.destinataire;
+  }
+  return (
+    <Link href={"/dossiers/" + dossier.id} className="rang">
+      <Personne nom={dossier.client.nom} />
+      <div className="quoi">
+        <strong>{dossier.titre}</strong>
+        <small>
+          {dossier.client.nom}, {dossier.client.role}. Reçue le {dateLisible(dossier.dateReception)}
+          {provenance}
+        </small>
+        <div className="pastilles">
+          {dossier.piecesJointes.map((piece) => (
+            <span key={piece.nom} className="pastille">
+              {piece.nom}
+            </span>
+          ))}
+        </div>
+      </div>
+      <EtatStatut statut={dossier.statut} />
+    </Link>
+  );
+}
 
 export default function PageDemandes() {
   const { courriels, dossiers, sms, traiterCourriel } = useDemo();
@@ -30,24 +61,23 @@ export default function PageDemandes() {
   const demandes = [...dossiers].sort((a, b) => b.dateReception.localeCompare(a.dateReception));
   const nouvelles = dossiers.filter((d) => d.statut === "demande reçue").length;
 
+  let phraseBoite = "Tous les courriels de la boîte ont été traités. ";
+  if (courriels.length > 0) {
+    phraseBoite = courriels.length + " courriels de demande attendent dans la boîte de l'entreprise. ";
+  }
+
+  const boutonTraiter = (
+    <button className="bouton blanc" onClick={traiterLeProchain} disabled={courriels.length === 0}>
+      Traiter le prochain courriel
+    </button>
+  );
+
   return (
     <>
-      <div className="titre-page">
-        <div>
-          <h1>Demandes</h1>
-          <p>
-            {courriels.length === 0
-              ? "Tous les courriels de la boîte ont été traités. "
-              : courriels.length + " courriels de demande attendent dans la boîte de l'entreprise. "}
-            {nouvelles > 0 && <span className="manque">{nouvelles} demandes attendent leurs dessins de production.</span>}
-          </p>
-        </div>
-        <div className="actions">
-          <button className="bouton blanc" onClick={traiterLeProchain} disabled={courriels.length === 0}>
-            Traiter le prochain courriel
-          </button>
-        </div>
-      </div>
+      <TitrePage titre="Demandes" action={boutonTraiter}>
+        {phraseBoite}
+        {nouvelles > 0 && <span className="manque">{nouvelles} demandes attendent leurs dessins de production.</span>}
+      </TitrePage>
 
       {traitement && <TraitementCourriel key={traitement.resultat.dossier.id} courriel={traitement.courriel} resultat={traitement.resultat} />}
 
@@ -55,25 +85,8 @@ export default function PageDemandes() {
         <section className="bloc verre">
           <h2>Boîte de demandes</h2>
           <p className="aide">Chaque demande arrive avec ses plans, croquis et exigences, rattachés à son dossier dès l'entrée.</p>
-          {demandes.map((d) => (
-            <Link key={d.id} href={"/dossiers/" + d.id} className="rang">
-              <Personne nom={d.client.nom} />
-              <div className="quoi">
-                <strong>{d.titre}</strong>
-                <small>
-                  {d.client.nom}, {d.client.role}. Reçue le {dateLisible(d.dateReception)}
-                  {d.courrielOrigine ? ", adressée à : " + d.courrielOrigine.destinataire : ", par téléphone"}
-                </small>
-                <div className="pastilles" style={{ marginTop: 8 }}>
-                  {d.piecesJointes.map((p) => (
-                    <span key={p.nom} className="pastille">
-                      {p.nom}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <EtatStatut statut={d.statut} />
-            </Link>
+          {demandes.map((dossier) => (
+            <LigneDemande key={dossier.id} dossier={dossier} />
           ))}
         </section>
 
@@ -81,29 +94,21 @@ export default function PageDemandes() {
           <section className="bloc verre">
             <h3>Courriels en attente</h3>
             {courriels.length === 0 && <p className="discret">La boîte est vide. Réinitialisez la démo pour rejouer le parcours.</p>}
-            {courriels.map((c) => (
-              <div key={c.id} className="rang">
-                <div className="quoi">
-                  <strong>{c.objet}</strong>
-                  <small>
-                    {c.de}, pour : {c.destinataire}. {dateHeureLisible(c.recuLe)}
-                  </small>
-                </div>
-              </div>
+            {courriels.map((courriel) => (
+              <Ligne
+                key={courriel.id}
+                libelle={<strong>{courriel.objet}</strong>}
+                detail={courriel.de + ", pour : " + courriel.destinataire + ". " + dateHeureLisible(courriel.recuLe)}
+              />
             ))}
           </section>
           <section className="bloc verre">
             <h3>SMS de résumé envoyés</h3>
-            {sms.length === 0 && <p className="discret">Aucun pour l'instant. Chaque dossier créé envoie un résumé au propriétaire et au gestionnaire de projets.</p>}
-            {sms.map((m) => (
-              <div key={m.id} className="rang">
-                <div className="quoi">
-                  <strong>{m.a}</strong>
-                  <small>
-                    {m.numero}, {dateHeureLisible(m.date)}
-                  </small>
-                </div>
-              </div>
+            {sms.length === 0 && (
+              <p className="discret">Aucun pour l'instant. Chaque dossier créé envoie un résumé au propriétaire et au gestionnaire de projets.</p>
+            )}
+            {sms.map((message) => (
+              <Ligne key={message.id} libelle={<strong>{message.a}</strong>} detail={message.numero + ", " + dateHeureLisible(message.date)} />
             ))}
           </section>
         </aside>

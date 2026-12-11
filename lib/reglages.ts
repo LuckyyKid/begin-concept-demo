@@ -53,3 +53,6 @@ export const DESTINATAIRES_SMS = [
 
 // RÉGLAGE : boîte courriel lue par la démo (adresse fictive).
 export const BOITE_COURRIEL = "projets@exemple-ebenisterie.test";
+
+// RÉGLAGE : taxes du Québec (TPS 5 % et TVQ 9,975 %).
+export const TAUX_TAXES = 0.14975;

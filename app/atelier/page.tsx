@@ -5,80 +5,80 @@
 
 import Link from "next/link";
 import { useDemo } from "@/components/EtatDemo";
-import { EtatCalendrier, EtatStatut } from "@/components/Petits";
+import Echantillon from "@/components/interface/Echantillon";
+import { EtatCalendrier, EtatStatut } from "@/components/interface/Etat";
+import TitrePage from "@/components/interface/TitrePage";
 import { situation } from "@/lib/calendrier";
+import { etatRevision } from "@/lib/elements";
 import { dateHeureLisible, dateLisible, dimensionsLisibles } from "@/lib/format";
-import type { Statut } from "@/lib/types";
+import type { Dossier, Statut } from "@/lib/types";
 
 const STATUTS_ATELIER: Statut[] = ["prêt à produire", "en fabrication", "en finition", "installation planifiée"];
+
+function ProjetEnCours({ dossier }: { dossier: Dossier }) {
+  const s = situation(dossier);
+  return (
+    <section className={"bloc verre" + (s.niveau === "retard" ? " alerte" : "")}>
+      <div className="tete-bloc">
+        <h2>
+          <span className="rebours-court">J-{s.joursRestants}</span> {dossier.titre}
+        </h2>
+        <Link href={"/atelier/" + dossier.id} className="lien">
+          Liste de débitage
+        </Link>
+      </div>
+      <p className="aide">
+        {dossier.numero}, ouverture le {dateLisible(dossier.dateOuverture)}. <EtatCalendrier situation={s} />
+      </p>
+      {dossier.elements.map((element) => (
+        <div key={element.id} className="rang">
+          <Echantillon essence={element.materiaux.essence} forme="rond" />
+          <div className="quoi">
+            <strong>
+              {element.code} {element.nom}
+            </strong>
+            <small>
+              {element.quantite} × {dimensionsLisibles(element.dimensions)}, {element.materiaux.essence}, révision {etatRevision(element)}
+            </small>
+          </div>
+          <EtatStatut statut={element.statut} />
+        </div>
+      ))}
+    </section>
+  );
+}
 
 export default function PageAtelier() {
   const { dossiers, avis } = useDemo();
 
-  const enCours = dossiers
-    .filter((d) => STATUTS_ATELIER.includes(d.statut))
-    .sort((a, b) => a.dateOuverture.localeCompare(b.dateOuverture));
+  const enCours = dossiers.filter((d) => STATUTS_ATELIER.includes(d.statut));
+  enCours.sort((a, b) => a.dateOuverture.localeCompare(b.dateOuverture));
 
   const enRetard = enCours.filter((d) => situation(d).niveau === "retard");
   let nombreElements = 0;
-  for (const d of enCours) {
-    nombreElements = nombreElements + d.elements.length;
+  for (const dossier of enCours) {
+    nombreElements = nombreElements + dossier.elements.length;
+  }
+
+  let phraseRetard = "";
+  if (enRetard.length > 0) {
+    const numeros = enRetard.map((d) => d.numero).join(" et ");
+    phraseRetard = numeros + (enRetard.length === 1 ? " a" : " ont") + " du retard à rattraper.";
   }
 
   return (
     <>
-      <div className="titre-page">
-        <div>
-          <h1>Atelier</h1>
-          <p>
-            {nombreElements} éléments de {enCours.length} projets, du plus proche de son ouverture au plus loin.{" "}
-            {enRetard.length > 0 && (
-              <span className="manque">
-                {enRetard.map((d) => d.numero).join(" et ")} {enRetard.length === 1 ? "a" : "ont"} du retard à rattraper.
-              </span>
-            )}
-          </p>
-        </div>
-      </div>
+      <TitrePage titre="Atelier">
+        {nombreElements} éléments de {enCours.length} projets, du plus proche de son ouverture au plus loin.{" "}
+        {phraseRetard !== "" && <span className="manque">{phraseRetard}</span>}
+      </TitrePage>
 
       <div className="fiche-principale">
         <div>
           {enCours.length === 0 && <section className="bloc verre vide">Aucun projet approuvé pour l'instant.</section>}
-          {enCours.map((d) => {
-            const s = situation(d);
-            return (
-              <section key={d.id} className={"bloc verre" + (s.niveau === "retard" ? " alerte" : "")}>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "baseline" }}>
-                  <h2 style={{ marginRight: "auto" }}>
-                    J-{s.joursRestants} {d.titre}
-                  </h2>
-                  <Link href={"/atelier/" + d.id} className="lien">
-                    Liste de débitage
-                  </Link>
-                </div>
-                <p className="aide" style={{ margin: "2px 0 8px", color: "var(--texte3)" }}>
-                  {d.numero}, ouverture le {dateLisible(d.dateOuverture)}. <EtatCalendrier situation={s} />
-                </p>
-                {d.elements.map((el) => {
-                  const courante = el.revisions.find((r) => r.courante);
-                  return (
-                    <div key={el.id} className="rang">
-                      <div className="quoi">
-                        <strong>
-                          {el.code} {el.nom}
-                        </strong>
-                        <small>
-                          {el.quantite} × {dimensionsLisibles(el.dimensions)}, {el.materiaux.essence}, révision {courante ? courante.lettre : "à émettre"}
-                          {courante && courante.verrouillee ? " verrouillée" : ""}
-                        </small>
-                      </div>
-                      <EtatStatut statut={el.statut} />
-                    </div>
-                  );
-                })}
-              </section>
-            );
-          })}
+          {enCours.map((dossier) => (
+            <ProjetEnCours key={dossier.id} dossier={dossier} />
+          ))}
         </div>
 
         <aside className="bloc verre">

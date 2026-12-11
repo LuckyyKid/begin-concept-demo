@@ -1,4 +1,5 @@
-/* Feuille de style unique de la démo. Style verre sur fond sombre.
+/* Réglages et base de toute la démo : couleurs de l'entreprise, échelles de tailles et d'espacements,
+   fond, verre. Les autres feuilles (app/styles/) n'utilisent que les variables définies ici.
    Les six premières variables sont les couleurs de l'entreprise : accent rouge tiré
    du site begin-concept.com (#eb4b3e dans sa feuille de style, #ef4937 dans le logo). */
 
@@ -18,10 +19,34 @@
   --texte2: rgba(255, 255, 255, 0.78);
   --texte3: rgba(255, 255, 255, 0.58);
 
-  /* Couleurs d'état, identiques d'une marque à l'autre */
+  /* Couleurs d'état, identiques d'une marque à l'autre. Le rouge de la marque n'en fait pas partie,
+     pour qu'on ne le confonde jamais avec un retard (rosé). */
   --sain: #5fe0a8;
   --surveiller: #f5c66a;
   --probleme: #ff9aa5;
+
+  /* RÉGLAGES : échelle des tailles de texte. Sept tailles seulement, avec de vrais écarts. */
+  --t-petit: 14px; /* détails sous une ligne, libellés */
+  --t-texte: 16px; /* texte courant, boutons */
+  --t-intertitre: 19px; /* titres de petits blocs, nom d'un cartel */
+  --t-bloc: 24px; /* titres de blocs */
+  --t-chiffre: 32px; /* chiffres de la bande, jour d'ouverture */
+  --t-page: 48px; /* titre de page et de dossier */
+  --t-rebours: 96px; /* compte à rebours d'un dossier */
+
+  /* RÉGLAGES : échelle des espacements. */
+  --e1: 4px;
+  --e2: 8px;
+  --e3: 12px;
+  --e4: 16px;
+  --e5: 24px;
+  --e6: 32px;
+  --e7: 48px;
+  --e8: 64px;
+
+  /* Deux arrondis : les blocs, et tout ce qui est plus petit (boutons, champs, cartels). */
+  --rayon: 22px;
+  --rayon-petit: 12px;
 }
 
 * {
@@ -37,7 +62,7 @@ body {
   min-height: 100vh;
   color: var(--texte);
   font-family: var(--police-texte), system-ui, sans-serif;
-  font-size: 16px;
+  font-size: var(--t-texte);
   line-height: 1.45;
   background: var(--fond);
   overflow-x: hidden;
@@ -61,14 +86,33 @@ button:disabled {
   opacity: 0.45;
 }
 
+:focus-visible {
+  outline: 2px solid var(--vif);
+  outline-offset: 2px;
+}
+
 h1,
 h2,
 h3 {
   font-family: var(--police-titre), Georgia, serif;
   font-weight: 500;
+  letter-spacing: -0.01em;
+  /* Playfair dessine des chiffres « à l'ancienne » par défaut : CO-01 se lirait CO-o1. */
+  font-variant-numeric: lining-nums;
 }
 
-/* Le fond : la couleur de la boîte, une lueur en haut à droite, deux halos discrets. */
+p {
+  margin: 0 0 var(--e3);
+}
+
+/* Les codes du métier (S-01, D-2026-041, MAREE-4172) : la police étroite du « CONCEPT » du logo. */
+.code {
+  font-family: var(--police-code), var(--police-texte), sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Le fond : la couleur de la boîte, une lueur rouge en haut à droite, deux halos discrets. */
 .fond {
   position: fixed;
   inset: 0;
@@ -122,694 +166,9 @@ h3 {
   box-shadow: inset 0 0 0 1px var(--verre-bord), inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 30px 60px -30px rgba(0, 0, 0, 0.7);
 }
 
-/* Mise en page générale */
-.page {
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 0 24px 64px;
-}
-
-.mention {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 14px;
-  padding: 8px 16px;
-  font-size: 13px;
-  color: var(--texte2);
-  background: rgba(var(--halo), 0.12);
-  border-bottom: 1px solid rgba(var(--halo), 0.25);
-  text-align: center;
-}
-.mention strong {
-  color: var(--pale);
-  font-weight: 600;
-}
-
-/* Barre du haut */
-.barre {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 18px 0;
-}
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--police-titre), Georgia, serif;
-  font-size: 19px;
-  white-space: nowrap;
-}
-.logo-image {
-  display: block;
-  height: 46px;
-  width: auto;
-}
-.logo small {
-  display: block;
-  padding-left: 12px;
-  border-left: 1px solid var(--verre-bord);
-  font-family: var(--police-texte), sans-serif;
-  font-size: 13px;
-  color: var(--texte3);
-}
-.onglets {
-  display: flex;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 999px;
-  margin-left: auto;
-}
-.onglets a {
-  padding: 8px 16px;
-  border-radius: 999px;
-  font-size: 14.5px;
-  color: var(--texte2);
-  white-space: nowrap;
-}
-.onglets a.actif {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-}
-.onglets a span {
-  margin-left: 6px;
-  color: var(--pale);
-}
-
-/* Titre de page */
-.titre-page {
-  display: flex;
-  align-items: flex-end;
-  gap: 20px;
-  margin: 26px 0 22px;
-}
-.titre-page h1 {
-  margin: 0;
-  font-size: 44px;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-}
-.titre-page p {
-  margin: 8px 0 0;
-  font-size: 16px;
-  color: var(--texte2);
-  max-width: 760px;
-}
-.titre-page .actions {
-  margin-left: auto;
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.sur-titre {
-  font-size: 14px;
-  color: var(--pale);
-  margin-bottom: 6px;
-}
-
-/* Boutons : un seul bouton blanc par écran. */
-.bouton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  height: 46px;
-  padding: 0 20px;
-  border-radius: 12px;
-  font-size: 15px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.bouton.blanc {
-  background: #fff;
-  color: var(--encre);
-}
-.bouton.discret {
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 0 0 1px var(--verre-bord);
-}
-.bouton.cuivre {
-  background: rgba(var(--halo), 0.18);
-  box-shadow: inset 0 0 0 1px rgba(var(--halo), 0.5);
-  color: var(--pale);
-}
-.bouton.petit {
-  height: 36px;
-  padding: 0 14px;
-  font-size: 14px;
-  font-weight: 500;
-}
-.lien {
-  color: var(--pale);
-  font-size: 14.5px;
-}
-.lien:hover {
-  text-decoration: underline;
-}
-
-/* États : un point de couleur et un mot. */
-.etat {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-  font-size: 14.5px;
-}
-.etat i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--sain);
-  flex: none;
-}
-.etat.moyen i {
-  background: var(--surveiller);
-}
-.etat.neutre i {
-  background: var(--texte3);
-}
-.etat.accent i {
-  background: var(--vif);
-}
-.etat.haut {
-  color: var(--probleme);
-}
-.etat.haut i {
-  background: var(--probleme);
-}
-.manque {
-  color: var(--probleme);
-}
-.ok {
-  color: var(--sain);
-}
-.attention {
-  color: var(--surveiller);
-}
-.discret {
-  color: var(--texte3);
-}
-
-/* Blocs et lignes */
-.bloc {
-  margin-bottom: 16px;
-  padding: 22px;
-  border-radius: 22px;
-}
-.bloc h2 {
-  margin: 0 0 4px;
-  font-size: 21px;
-}
-.bloc h3 {
-  margin: 0 0 8px;
-  font-size: 17px;
-}
-.bloc > p.aide {
-  margin: 0 0 14px;
-  color: var(--texte3);
-  font-size: 14.5px;
-}
-.bloc.alerte {
-  box-shadow: inset 0 0 0 1px rgba(255, 154, 165, 0.55), 0 30px 60px -30px rgba(0, 0, 0, 0.7);
-}
-.bloc.alerte h2 {
-  color: var(--probleme);
-}
-.rang {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 13px 0;
-  border-top: 1px solid var(--verre-bord);
-}
-.rang:first-of-type {
-  border-top: 0;
-}
-.rang .quoi {
-  flex: 1;
-  min-width: 0;
-}
-.rang .quoi small,
-small.sous {
-  display: block;
-  font-size: 13.5px;
-  color: var(--texte3);
-}
-a.rang:hover .quoi strong {
-  color: var(--pale);
-}
-
-/* Bande de chiffres */
-.chiffres {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  border-radius: 22px;
-  margin-bottom: 18px;
-}
-.chiffres > div {
-  padding: 18px 22px;
-  border-left: 1px solid var(--verre-bord);
-}
-.chiffres > div:first-child {
-  border-left: 0;
-}
-.chiffres strong {
-  display: block;
-  font-family: var(--police-titre), Georgia, serif;
-  font-size: 30px;
-  font-weight: 500;
-  line-height: 1.1;
-}
-.chiffres span {
-  font-size: 13.5px;
-  color: var(--texte3);
-}
-
-/* Segments : onglets internes d'une page */
-.segments {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 16px;
-  margin-bottom: 16px;
-}
-.segments button {
-  padding: 8px 14px;
-  border-radius: 12px;
-  font-size: 14.5px;
-  color: var(--texte2);
-}
-.segments button.actif {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-}
-.segments button span {
-  margin-left: 6px;
-  color: var(--pale);
-}
-
-/* Tableaux */
-.tableau-conteneur {
-  overflow-x: auto;
-}
-table.tableau {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14.5px;
-}
-.tableau th {
-  text-align: left;
-  font-weight: 500;
-  color: var(--texte3);
-  font-size: 13.5px;
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--verre-bord);
-  white-space: nowrap;
-}
-.tableau td {
-  padding: 11px 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-  vertical-align: top;
-}
-.tableau td.nombre,
-.tableau th.nombre {
-  text-align: right;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.tableau tfoot td {
-  font-weight: 600;
-  border-bottom: 0;
-}
-
-/* Grilles */
-.deux-colonnes {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16px;
-}
-.liste-fiche {
-  display: grid;
-  grid-template-columns: 360px minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
-}
-.fiche-principale {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: 16px;
-  align-items: start;
-}
-
-/* Jauge d'avancement */
-.jauge {
-  position: relative;
-  height: 8px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.1);
-  overflow: visible;
-}
-.jauge > i {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: 99px;
-  background: var(--vif);
-}
-.jauge > b {
-  position: absolute;
-  top: -4px;
-  width: 2px;
-  height: 16px;
-  background: #fff;
-  border-radius: 2px;
-}
-
-/* En-tête du dossier avec compte à rebours */
-.entete-dossier {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 24px;
-  padding: 24px;
-  border-radius: 26px;
-  margin: 22px 0 16px;
-}
-.entete-dossier h1 {
-  margin: 4px 0 6px;
-  font-size: 38px;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
-.rebours {
-  min-width: 260px;
-  text-align: right;
-}
-.rebours .nombre {
-  font-family: var(--police-titre), Georgia, serif;
-  font-size: 54px;
-  line-height: 1;
-}
-.rebours .legende {
-  font-size: 14px;
-  color: var(--texte3);
-}
-.ligne-infos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 22px;
-  font-size: 14.5px;
-  color: var(--texte2);
-}
-
-/* Personne : pastille ronde avec initiales */
-.personne {
-  display: inline-grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: rgba(var(--halo), 0.25);
-  color: var(--pale);
-  font-size: 13.5px;
-  font-weight: 600;
-  flex: none;
-}
-
-/* Champs de saisie */
-.saisie {
-  display: block;
-  width: 100%;
-  height: 46px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 12px;
-  background: rgba(0, 0, 0, 0.45);
-  box-shadow: inset 0 0 0 1px var(--verre-bord);
-  color: #fff;
-  font: inherit;
-}
-textarea.saisie {
-  height: auto;
-  min-height: 84px;
-  padding: 12px 14px;
-  resize: vertical;
-}
-.saisie:focus {
-  outline: none;
-  box-shadow: inset 0 0 0 2px var(--vif);
-}
-label.champ {
-  display: block;
-  margin-bottom: 12px;
-  font-size: 14px;
-  color: var(--texte2);
-}
-label.champ .saisie {
-  margin-top: 6px;
-}
-.trois-champs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-/* Visionneuse de dessins */
-.visionneuse {
-  position: relative;
-  border-radius: 18px;
-  overflow: hidden;
-  background: #f4efe6;
-  aspect-ratio: 16 / 10;
-}
-.visionneuse.sombre {
-  background: radial-gradient(circle at 50% 30%, #3a2a20, #120c09 75%);
-}
-.visionneuse svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.visionneuse canvas {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-  cursor: grab;
-}
-.cartouche {
-  position: absolute;
-  left: 12px;
-  bottom: 12px;
-  padding: 6px 10px;
-  border-radius: 10px;
-  background: rgba(0, 0, 0, 0.55);
-  font-size: 13px;
-  color: #fff;
-}
-.epingle {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--vif);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 700;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85);
-}
-.barre-outils {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-/* Parcours du traitement automatique */
-.etapes {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.etapes li {
-  display: flex;
-  gap: 14px;
-  padding: 12px 0;
-  border-top: 1px solid var(--verre-bord);
-  color: var(--texte3);
-  transition: color 0.3s;
-}
-.etapes li:first-child {
-  border-top: 0;
-}
-.etapes li.faite {
-  color: var(--texte);
-}
-.etapes li .puce {
-  flex: none;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 13px;
-  background: rgba(255, 255, 255, 0.08);
-}
-.etapes li.faite .puce {
-  background: rgba(95, 224, 168, 0.2);
-  color: var(--sain);
-}
-.etapes li.encours .puce {
-  background: rgba(var(--halo), 0.3);
-  color: var(--pale);
-}
-
-/* Téléphone pour l'affichage des SMS */
-.telephone {
-  width: 100%;
-  max-width: 320px;
-  margin: 0 auto;
-  border-radius: 34px;
-  padding: 14px;
-  background: #0a0a0c;
-  box-shadow: inset 0 0 0 2px #2a2a2e, 0 30px 60px -30px rgba(0, 0, 0, 0.9);
-}
-.telephone .ecran {
-  border-radius: 24px;
-  background: #16161a;
-  padding: 16px 12px;
-  min-height: 300px;
-}
-.telephone .entete-sms {
-  text-align: center;
-  font-size: 13px;
-  color: var(--texte3);
-  margin-bottom: 12px;
-}
-.bulle {
-  background: #2c2c31;
-  border-radius: 18px 18px 18px 6px;
-  padding: 10px 12px;
-  font-size: 14px;
-  line-height: 1.4;
-  margin-bottom: 8px;
-}
-
-/* Courriel affiché */
-.courriel {
-  white-space: pre-wrap;
-  font-size: 14.5px;
-  color: var(--texte2);
-  background: rgba(0, 0, 0, 0.3);
-  border-radius: 14px;
-  padding: 16px;
-  max-height: 340px;
-  overflow: auto;
-}
-mark {
-  background: rgba(var(--halo), 0.35);
-  color: #fff;
-  border-radius: 4px;
-  padding: 0 2px;
-}
-
-.pastilles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.pastille {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.07);
-  box-shadow: inset 0 0 0 1px var(--verre-bord);
-  font-size: 13.5px;
-}
-
-.vide {
-  padding: 26px;
-  text-align: center;
-  color: var(--texte3);
-}
-
-.pied {
-  margin-top: 40px;
-  padding-top: 18px;
-  border-top: 1px solid var(--verre-bord);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 20px;
-  justify-content: space-between;
-  font-size: 13.5px;
-  color: var(--texte3);
-}
-
-/* Tablette et téléphone */
-@media (max-width: 1040px) {
-  .liste-fiche,
-  .fiche-principale,
-  .deux-colonnes {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .barre {
-    flex-wrap: wrap;
-  }
-  .onglets {
-    margin-left: 0;
-    width: 100%;
-    overflow-x: auto;
-  }
-}
-
-@media (max-width: 640px) {
-  .page {
-    padding: 0 16px 48px;
-  }
-  .titre-page {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .titre-page h1 {
-    font-size: 34px;
-  }
-  .titre-page .actions {
-    margin-left: 0;
-  }
-  .entete-dossier {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 18px;
-  }
-  .entete-dossier h1 {
-    font-size: 28px;
-  }
-  .rebours {
-    text-align: left;
-    min-width: 0;
-  }
-  .chiffres > div {
-    border-left: 0;
-    border-top: 1px solid var(--verre-bord);
-  }
-  .chiffres > div:first-child {
-    border-top: 0;
-  }
-  .trois-champs {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  /* Les tableaux gardent une largeur lisible et défilent dans leur bloc. */
-  table.tableau {
-    min-width: 680px;
-  }
-  .bloc {
-    padding: 18px;
-  }
-  .rang {
-    flex-wrap: wrap;
+/* Mouvement réduit : on coupe les transitions. */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
   }
 }

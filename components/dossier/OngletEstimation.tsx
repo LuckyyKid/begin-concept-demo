@@ -4,17 +4,16 @@
 // (matériaux, découpe numérique, assemblage, finition), plus le transport et l'installation.
 // Le prix présenté au client est ce même total : il part du même dossier.
 
+import Ligne from "@/components/interface/Ligne";
 import { estimerDossier } from "@/lib/estimation";
-import { argent } from "@/lib/format";
-import { TAUX_INSTALLATION } from "@/lib/reglages";
+import { argent, argentSigne, decimal } from "@/lib/format";
+import { TAUX_INSTALLATION, TAUX_TAXES } from "@/lib/reglages";
 import type { Dossier } from "@/lib/types";
-
-// RÉGLAGE : taxes du Québec (TPS 5 % et TVQ 9,975 %).
-const TAUX_TAXES = 0.14975;
 
 export default function OngletEstimation({ dossier }: { dossier: Dossier }) {
   const estimation = estimerDossier(dossier);
   const taxes = Math.round(estimation.total * TAUX_TAXES);
+
   const changeOrdersAcceptes = dossier.changeOrders.filter((c) => c.statut === "accepté");
   let ajoutChangeOrders = 0;
   for (const co of changeOrdersAcceptes) {
@@ -40,24 +39,24 @@ export default function OngletEstimation({ dossier }: { dossier: Dossier }) {
             </thead>
             <tbody>
               {estimation.lignes.map((ligne) => {
-                const el = dossier.elements.find((e) => e.id === ligne.elementId);
-                if (!el) {
+                const element = dossier.elements.find((e) => e.id === ligne.elementId);
+                if (!element) {
                   return null;
                 }
                 return (
                   <tr key={ligne.elementId}>
                     <td>
                       <strong>
-                        {el.code} {el.nom}
+                        {element.code} {element.nom}
                       </strong>
                       <small className="sous">
-                        {el.quantite} × {el.type}
+                        {element.quantite} × {element.type}
                       </small>
                     </td>
                     <td className="nombre">{argent(ligne.materiaux)}</td>
-                    <td className="nombre">{ligne.heuresDecoupe} h</td>
-                    <td className="nombre">{ligne.heuresAssemblage} h</td>
-                    <td className="nombre">{ligne.heuresFinition} h</td>
+                    <td className="nombre">{decimal(ligne.heuresDecoupe)} h</td>
+                    <td className="nombre">{decimal(ligne.heuresAssemblage)} h</td>
+                    <td className="nombre">{decimal(ligne.heuresFinition)} h</td>
                     <td className="nombre">{argent(ligne.total)}</td>
                   </tr>
                 );
@@ -74,7 +73,7 @@ export default function OngletEstimation({ dossier }: { dossier: Dossier }) {
                 <td>
                   Installation
                   <small className="sous">
-                    {estimation.heuresInstallation} h à {TAUX_INSTALLATION} $
+                    {decimal(estimation.heuresInstallation)} h à {TAUX_INSTALLATION} $
                   </small>
                 </td>
                 <td colSpan={4} />
@@ -96,33 +95,17 @@ export default function OngletEstimation({ dossier }: { dossier: Dossier }) {
       <section className="bloc verre">
         <h2>Prix présenté au client</h2>
         <p className="aide">Même dossier, mêmes chiffres. Montants fictifs.</p>
-        <div className="rang">
-          <div className="quoi">Fabrication</div>
-          {argent(estimation.materiaux + estimation.main)}
-        </div>
-        <div className="rang">
-          <div className="quoi">Transport et installation</div>
-          {argent(estimation.transport + estimation.installation)}
-        </div>
+        <Ligne libelle="Fabrication">{argent(estimation.materiaux + estimation.main)}</Ligne>
+        <Ligne libelle="Transport et installation">{argent(estimation.transport + estimation.installation)}</Ligne>
         {changeOrdersAcceptes.length > 0 && (
-          <div className="rang">
-            <div className="quoi">
-              Dont change orders acceptés
-              <small>{changeOrdersAcceptes.map((c) => c.numero).join(", ")}</small>
-            </div>
-            {ajoutChangeOrders >= 0 ? "+" : ""}
-            {argent(ajoutChangeOrders)}
-          </div>
+          <Ligne libelle="Dont change orders acceptés" detail={changeOrdersAcceptes.map((c) => c.numero).join(", ")}>
+            {argentSigne(ajoutChangeOrders)}
+          </Ligne>
         )}
-        <div className="rang">
-          <div className="quoi">TPS et TVQ</div>
-          {argent(taxes)}
-        </div>
-        <div className="rang">
-          <div className="quoi">
-            <strong>Total</strong>
-          </div>
-          <strong style={{ fontSize: 22 }}>{argent(estimation.total + taxes)}</strong>
+        <Ligne libelle="TPS et TVQ">{argent(taxes)}</Ligne>
+        <div className="total">
+          <span>Total</span>
+          <strong>{argent(estimation.total + taxes)}</strong>
         </div>
       </section>
     </div>

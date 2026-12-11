@@ -1,0 +1,170 @@
+/* Structure commune à toutes les pages : largeur de page, bandeau de prototype, barre du haut,
+   titre de page et pied de page. Composants : components/structure/ et components/interface/TitrePage.tsx. */
+
+.page {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 var(--e5) var(--e8);
+}
+
+/* Bandeau « Prototype indépendant créé par TDIA » */
+.mention {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--e1) var(--e3);
+  padding: var(--e2) var(--e4);
+  font-size: var(--t-petit);
+  color: var(--texte2);
+  background: rgba(var(--halo), 0.12);
+  border-bottom: 1px solid rgba(var(--halo), 0.25);
+  text-align: center;
+}
+.mention strong {
+  color: var(--pale);
+  font-weight: 600;
+}
+
+/* Barre du haut : logo officiel et les quatre vues */
+.barre {
+  display: flex;
+  align-items: center;
+  gap: var(--e4);
+  padding: var(--e4) 0;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  white-space: nowrap;
+}
+.logo-image {
+  display: block;
+  height: 46px;
+  width: auto;
+}
+.logo small {
+  padding-left: var(--e3);
+  border-left: 1px solid var(--verre-bord);
+  font-size: var(--t-petit);
+  color: var(--texte3);
+}
+.onglets {
+  display: flex;
+  gap: var(--e1);
+  padding: var(--e1);
+  border-radius: 999px;
+  margin-left: auto;
+}
+.onglets a {
+  padding: var(--e2) var(--e4);
+  border-radius: 999px;
+  font-size: var(--t-texte);
+  font-weight: 500;
+  color: var(--texte2);
+  white-space: nowrap;
+  text-align: center;
+  transition: background 0.2s, color 0.2s;
+}
+.onglets a:hover {
+  color: #fff;
+}
+.onglets a.actif {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+/* Petit nombre à côté d'un onglet : ce qui attend une action. */
+.compteur {
+  margin-left: var(--e2);
+  color: var(--pale);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Titre de page : un mot, une phrase de résumé, le seul bouton blanc à droite */
+.titre-page {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--e5);
+  margin: var(--e6) 0 var(--e5);
+}
+.titre-page h1 {
+  margin: 0;
+  font-size: var(--t-page);
+  line-height: 1.05;
+}
+.titre-page p {
+  margin: var(--e2) 0 0;
+  color: var(--texte2);
+  max-width: 760px;
+}
+.titre-page .actions {
+  margin-left: auto;
+  display: flex;
+  gap: var(--e3);
+  flex-wrap: wrap;
+}
+
+.sur-titre {
+  font-size: var(--t-petit);
+  color: var(--pale);
+  margin-bottom: var(--e1);
+}
+
+/* Phrase au-dessus du suivi client : rappelle qu'on voit ce que le client voit. */
+.contexte-suivi {
+  margin: var(--e5) 0 0;
+  font-size: var(--t-petit);
+  color: var(--texte3);
+}
+
+.pied {
+  margin-top: var(--e7);
+  padding-top: var(--e4);
+  border-top: 1px solid var(--verre-bord);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e3) var(--e5);
+  justify-content: space-between;
+  font-size: var(--t-petit);
+  color: var(--texte3);
+}
+
+@media (max-width: 1040px) {
+  .barre {
+    flex-wrap: wrap;
+  }
+  .onglets {
+    margin-left: 0;
+    width: 100%;
+  }
+  .onglets a {
+    flex: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 0 var(--e4) var(--e7);
+  }
+  .logo-image {
+    height: 38px;
+  }
+  /* Sur téléphone, les quatre vues se partagent la largeur, sans défilement. */
+  .onglets a {
+    padding: var(--e2) var(--e1);
+    font-size: var(--t-petit);
+  }
+  .titre-page {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: var(--e5);
+  }
+  .titre-page h1 {
+    font-size: var(--t-chiffre);
+  }
+  .titre-page .actions {
+    margin-left: 0;
+  }
+}

@@ -1,0 +1,304 @@
+/* Dossier de projet : en-tête façon affiche d'exposition avec le compte à rebours, cartels des éléments,
+   lignes de la liste des dossiers menées par la date d'ouverture, révisions, change orders, installation.
+   Composants : components/dossier/, components/interface/Cartel.tsx, app/page.tsx. */
+
+/* En-tête : le titre à gauche, le compte à rebours en très grand à droite. */
+.entete-dossier {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--e6);
+  padding: var(--e6);
+  border-radius: var(--rayon);
+  margin: var(--e5) 0 var(--e4);
+}
+.entete-numero {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+  align-items: baseline;
+  font-size: var(--t-petit);
+  color: var(--texte3);
+}
+.entete-numero .code {
+  font-size: var(--t-texte);
+  color: var(--pale);
+}
+.entete-dossier h1 {
+  margin: var(--e2) 0 var(--e3);
+  font-size: var(--t-page);
+  line-height: 1.05;
+  max-width: 18ch;
+}
+.ligne-infos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e1) var(--e5);
+  color: var(--texte2);
+}
+.entete-etats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2) var(--e5);
+  margin-top: var(--e4);
+}
+.entete-action {
+  margin-top: var(--e5);
+}
+
+/* Le compte à rebours : le geste fort du dossier. Un trait rouge de la marque le surmonte. */
+.rebours {
+  min-width: 280px;
+  text-align: right;
+  align-self: center;
+}
+.rebours::before {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 3px;
+  margin: 0 0 var(--e4) auto;
+  background: var(--vif);
+}
+.rebours-nombre {
+  font-family: var(--police-titre), Georgia, serif;
+  font-size: var(--t-rebours);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  font-variant-numeric: lining-nums;
+}
+.rebours .legende {
+  margin-top: var(--e2);
+  font-size: var(--t-petit);
+  color: var(--texte3);
+}
+.rebours-jauge {
+  margin-top: var(--e5);
+}
+
+/* Onglets du dossier : défilent sur téléphone plutôt que de s'empiler. */
+.onglets-dossier {
+  max-width: 100%;
+}
+
+/* Cartels : un par élément, comme l'étiquette posée à côté d'une pièce de musée. */
+.cartels {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--e4);
+}
+.cartel {
+  display: flex;
+  border-radius: var(--rayon-petit);
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 0 0 1px var(--verre-bord);
+}
+.cartel-corps {
+  flex: 1;
+  min-width: 0;
+  padding: var(--e4) var(--e5) var(--e5);
+}
+.cartel-tete {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+  align-items: baseline;
+  font-size: var(--t-petit);
+  color: var(--texte3);
+}
+.cartel-tete .code {
+  font-size: var(--t-texte);
+  color: var(--pale);
+}
+.cartel h3 {
+  margin: var(--e1) 0 var(--e4);
+  font-size: var(--t-bloc);
+  line-height: 1.15;
+}
+.cartel-faits {
+  margin: 0 0 var(--e4);
+}
+.cartel-faits div {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: var(--e3);
+  padding: var(--e2) 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.cartel-faits dt {
+  font-size: var(--t-petit);
+  color: var(--texte3);
+}
+.cartel-faits dd {
+  margin: 0;
+  font-size: var(--t-petit);
+}
+.chiffre {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Liste des dossiers : la date d'ouverture mène chaque ligne. */
+.ligne-dossier {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) 160px 240px auto;
+  gap: var(--e5);
+  padding: var(--e4) 0;
+}
+.date-ouverture {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--e2) 0;
+  border-radius: var(--rayon-petit);
+  background: rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 0 0 1px var(--verre-bord);
+  font-size: var(--t-petit);
+  color: var(--texte3);
+  line-height: 1.2;
+}
+.date-ouverture strong {
+  font-family: var(--police-titre), Georgia, serif;
+  font-size: var(--t-chiffre);
+  font-weight: 500;
+  line-height: 1.05;
+  color: var(--texte);
+  font-variant-numeric: lining-nums;
+}
+.date-ouverture .legende {
+  font-size: var(--t-petit);
+}
+.titre-dossier {
+  font-family: var(--police-titre), Georgia, serif;
+  font-size: var(--t-intertitre);
+  font-weight: 500;
+}
+.avec-personne {
+  display: flex !important;
+  align-items: center;
+  gap: var(--e2);
+  margin-top: var(--e2);
+}
+.avec-personne .personne {
+  width: 26px;
+  height: 26px;
+}
+.avancement small.sous,
+.etats-dossier small.sous {
+  margin-top: var(--e2);
+}
+
+/* Révisions par élément */
+.groupe-revisions {
+  margin-bottom: var(--e4);
+}
+.groupe-revisions > strong {
+  display: block;
+  margin-bottom: var(--e1);
+}
+
+/* Aperçu du chiffrage d'un change order, avant de le soumettre */
+.apercu-chiffrage {
+  margin: var(--e1) 0 var(--e4);
+  padding: var(--e2) var(--e4);
+  border-radius: var(--rayon-petit);
+  background: rgba(0, 0, 0, 0.28);
+}
+
+/* Ordre de montage : une liste numérotée dans l'ordre d'entrée en salle. */
+.ordre-montage {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: montage;
+}
+.ordre-montage li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: var(--e4);
+  align-items: center;
+  padding: var(--e3) 0;
+  border-top: 1px solid var(--verre-bord);
+  counter-increment: montage;
+}
+.ordre-montage li:first-child {
+  border-top: 0;
+}
+.ordre-montage li::before {
+  content: counter(montage);
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(var(--halo), 0.22);
+  color: var(--pale);
+  font-weight: 600;
+}
+.ordre-montage small {
+  font-size: var(--t-petit);
+  color: var(--texte3);
+}
+
+/* Atelier : le compte à rebours en tête de chaque projet */
+.rebours-court {
+  color: var(--pale);
+  font-variant-numeric: lining-nums;
+}
+
+@media (max-width: 1040px) {
+  .ligne-dossier {
+    grid-template-columns: 76px minmax(0, 1fr) 200px;
+  }
+  .ligne-dossier .avancement {
+    grid-column: 2;
+  }
+  .ligne-dossier .lien {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .entete-dossier {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--e5);
+    padding: var(--e5) var(--e4);
+  }
+  .entete-dossier h1 {
+    font-size: var(--t-chiffre);
+  }
+  .rebours {
+    min-width: 0;
+    text-align: left;
+  }
+  .rebours::before {
+    margin-left: 0;
+  }
+  .rebours-nombre {
+    font-size: var(--t-page);
+  }
+  /* Onglets du dossier : une seule rangée qui défile dans son cadre. */
+  .onglets-dossier {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .onglets-dossier button {
+    white-space: nowrap;
+  }
+  .cartels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cartel-faits div {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+  .ligne-dossier {
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: var(--e3) var(--e4);
+  }
+  .ligne-dossier .avancement,
+  .ligne-dossier .etats-dossier {
+    grid-column: 1 / -1;
+  }
+}

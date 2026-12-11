@@ -1,17 +1,21 @@
 "use client";
 
-// Vue bureau : tous les dossiers de projet, triés par date d'ouverture.
-// Une seule liste, l'étape du projet sert de filtre.
+// Vue bureau : tous les dossiers de projet, triés par date d'ouverture (la date fixe d'un musée).
+// Une seule liste ; l'étape du projet sert de filtre. Chaque ligne commence par sa date d'ouverture.
 
 import Link from "next/link";
 import { useState } from "react";
 import { useDemo } from "@/components/EtatDemo";
-import { EtatCalendrier, EtatStatut, Jauge, Personne } from "@/components/Petits";
+import { EtatCalendrier, EtatStatut } from "@/components/interface/Etat";
+import Jauge from "@/components/interface/Jauge";
+import Personne from "@/components/interface/Personne";
+import TitrePage from "@/components/interface/TitrePage";
 import { situation } from "@/lib/calendrier";
 import { estimerDossier } from "@/lib/estimation";
-import { argent, dateLisible } from "@/lib/format";
+import { argent } from "@/lib/format";
 import type { Dossier, Statut } from "@/lib/types";
 
+// Les filtres de la liste. Une liste vide de statuts veut dire « tous ».
 const FILTRES: { nom: string; statuts: Statut[] }[] = [
   { nom: "Tous", statuts: [] },
   { nom: "Demandes et dessins", statuts: ["demande reçue", "dessins en validation"] },
@@ -20,8 +24,56 @@ const FILTRES: { nom: string; statuts: Statut[] }[] = [
   { nom: "Clos", statuts: ["installé"] },
 ];
 
+const MOIS_COURTS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+
 function correspond(dossier: Dossier, statuts: Statut[]): boolean {
   return statuts.length === 0 || statuts.includes(dossier.statut);
+}
+
+// Date d'ouverture en petit calendrier : le jour en grand, le mois et l'année dessous.
+function DateOuverture({ dossier }: { dossier: Dossier }) {
+  const morceaux = dossier.dateOuverture.split("-");
+  const jour = Number(morceaux[2]);
+  const mois = MOIS_COURTS[Number(morceaux[1]) - 1];
+  const legende = dossier.statut === "installé" ? "Ouvert le" : "Ouverture";
+  return (
+    <div className="date-ouverture" title={legende + " " + jour + " " + mois + " " + morceaux[0]}>
+      <span className="legende">{legende}</span>
+      <strong>{jour}</strong>
+      <span>
+        {mois} {morceaux[0]}
+      </span>
+    </div>
+  );
+}
+
+function LigneDossier({ dossier }: { dossier: Dossier }) {
+  const s = situation(dossier);
+  return (
+    <Link href={"/dossiers/" + dossier.id} className="rang ligne-dossier">
+      <DateOuverture dossier={dossier} />
+      <div className="quoi">
+        <strong className="titre-dossier">{dossier.titre}</strong>
+        <small className="avec-personne">
+          <Personne nom={dossier.client.nom} />
+          <span>
+            {dossier.numero}, {dossier.client.nom} ({dossier.client.role}), {dossier.lieu}
+          </span>
+        </small>
+      </div>
+      <div className="avancement">
+        <Jauge reel={s.avancementReel} prevu={s.avancementPrevu} />
+        <small className="sous">Avancement {s.avancementReel} %</small>
+      </div>
+      <div className="etats-dossier">
+        <EtatStatut statut={dossier.statut} />
+        <small className="sous">
+          <EtatCalendrier situation={s} />
+        </small>
+      </div>
+      <span className="lien">Ouvrir</span>
+    </Link>
+  );
 }
 
 export default function PageDossiers() {
@@ -33,35 +85,32 @@ export default function PageDossiers() {
   const aApprouver = actifs.filter((d) => d.statut === "dessins en validation");
   let changeOrdersEnAttente = 0;
   let valeurEnCours = 0;
-  for (const d of actifs) {
-    changeOrdersEnAttente = changeOrdersEnAttente + d.changeOrders.filter((c) => c.statut === "en attente d'acceptation").length;
-    valeurEnCours = valeurEnCours + estimerDossier(d).total;
+  for (const dossier of actifs) {
+    changeOrdersEnAttente = changeOrdersEnAttente + dossier.changeOrders.filter((c) => c.statut === "en attente d'acceptation").length;
+    valeurEnCours = valeurEnCours + estimerDossier(dossier).total;
   }
 
-  const visibles = dossiers
-    .filter((d) => correspond(d, FILTRES[filtre].statuts))
-    .sort((a, b) => a.dateOuverture.localeCompare(b.dateOuverture));
+  const visibles = dossiers.filter((d) => correspond(d, FILTRES[filtre].statuts));
+  visibles.sort((a, b) => a.dateOuverture.localeCompare(b.dateOuverture));
+
+  let phraseRetard = "";
+  if (enRetard.length === 1) {
+    phraseRetard = "1 dossier a du retard à rattraper sur le calendrier établi.";
+  } else if (enRetard.length > 1) {
+    phraseRetard = enRetard.length + " dossiers ont du retard à rattraper sur le calendrier établi.";
+  }
+
+  const boutonDemandes = (
+    <Link href="/demandes" className="bouton blanc">
+      Voir les demandes
+    </Link>
+  );
 
   return (
     <>
-      <div className="titre-page">
-        <div>
-          <h1>Dossiers</h1>
-          <p>
-            {actifs.length} projets en cours, triés par date d'ouverture.{" "}
-            {enRetard.length > 0 && (
-              <span className="manque">
-                {enRetard.length === 1 ? "1 dossier a" : enRetard.length + " dossiers ont"} du retard à rattraper sur le calendrier établi.
-              </span>
-            )}
-          </p>
-        </div>
-        <div className="actions">
-          <Link href="/demandes" className="bouton blanc">
-            Voir les demandes
-          </Link>
-        </div>
-      </div>
+      <TitrePage titre="Dossiers" action={boutonDemandes}>
+        {actifs.length} projets en cours, triés par date d'ouverture. {phraseRetard !== "" && <span className="manque">{phraseRetard}</span>}
+      </TitrePage>
 
       <div className="chiffres verre">
         <div>
@@ -92,7 +141,7 @@ export default function PageDossiers() {
           return (
             <button key={f.nom} className={i === filtre ? "actif" : ""} onClick={() => setFiltre(i)}>
               {f.nom}
-              <span>{nombre}</span>
+              <span className="compteur">{nombre}</span>
             </button>
           );
         })}
@@ -100,33 +149,9 @@ export default function PageDossiers() {
 
       <section className="bloc verre">
         {visibles.length === 0 && <div className="vide">Aucun dossier à cette étape.</div>}
-        {visibles.map((d) => {
-          const s = situation(d);
-          return (
-            <Link key={d.id} href={"/dossiers/" + d.id} className="rang">
-              <Personne nom={d.client.nom} />
-              <div className="quoi">
-                <strong>{d.titre}</strong>
-                <small>
-                  {d.numero}, {d.client.nom} ({d.client.role}), {d.lieu}
-                </small>
-              </div>
-              <div style={{ width: 170 }}>
-                <Jauge reel={s.avancementReel} prevu={s.avancementPrevu} />
-                <small className="sous" style={{ marginTop: 6 }}>
-                  {d.statut === "installé" ? "Ouvert le " + dateLisible(d.dateOuverture) : "Ouverture le " + dateLisible(d.dateOuverture)}
-                </small>
-              </div>
-              <div style={{ minWidth: 200 }}>
-                <EtatStatut statut={d.statut} />
-                <small className="sous" style={{ marginTop: 4 }}>
-                  <EtatCalendrier situation={s} />
-                </small>
-              </div>
-              <span className="lien">Ouvrir</span>
-            </Link>
-          );
-        })}
+        {visibles.map((dossier) => (
+          <LigneDossier key={dossier.id} dossier={dossier} />
+        ))}
       </section>
     </>
   );

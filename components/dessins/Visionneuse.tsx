@@ -6,6 +6,7 @@
 
 import dynamic from "next/dynamic";
 import { useState, type MouseEvent } from "react";
+import { revisionCourante } from "@/lib/elements";
 import type { Element } from "@/lib/types";
 import DessinTechnique from "./DessinTechnique";
 
@@ -23,15 +24,28 @@ interface Props {
   onAnnoter?: (x: number, y: number, texte: string) => void;
 }
 
+interface Position {
+  x: number; // de 0 à 1, dans la largeur du dessin
+  y: number;
+}
+
 export default function Visionneuse({ element, numeroDossier, modeDepart, peutAnnoter, onAnnoter }: Props) {
   const [mode, setMode] = useState(modeDepart);
   const [annoter, setAnnoter] = useState(false);
-  const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
+  const [position, setPosition] = useState<Position | null>(null);
   const [note, setNote] = useState("");
 
-  const courante = element.revisions.find((r) => r.courante);
-  const lettre = courante ? courante.lettre : "à émettre";
+  const courante = revisionCourante(element);
+  let lettre = "à émettre";
+  let verrou = "";
+  if (courante) {
+    lettre = courante.lettre;
+    if (courante.verrouillee) {
+      verrou = ", verrouillée";
+    }
+  }
 
+  // Le clic est converti en position relative, pour que l'épingle reste au bon endroit à toutes les tailles.
   function placerEpingle(evenement: MouseEvent<HTMLDivElement>) {
     if (!annoter) {
       return;
@@ -55,7 +69,7 @@ export default function Visionneuse({ element, numeroDossier, modeDepart, peutAn
   return (
     <div>
       <div className="barre-outils">
-        <div className="segments verre" style={{ marginBottom: 0 }}>
+        <div className="segments verre">
           <button className={mode === "dessin" ? "actif" : ""} onClick={() => setMode("dessin")}>
             Dessin technique
           </button>
@@ -68,53 +82,51 @@ export default function Visionneuse({ element, numeroDossier, modeDepart, peutAn
             {annoter ? "Cliquez sur le dessin" : "Annoter le dessin"}
           </button>
         )}
-        <span className="discret" style={{ fontSize: 14 }}>
+        <span className="discret petit-texte">
           Révision courante : {lettre}
-          {courante && courante.verrouillee ? ", verrouillée" : ""}
+          {verrou}
         </span>
       </div>
 
       {mode === "dessin" ? (
-        <div className="visionneuse" onClick={placerEpingle} style={{ cursor: annoter ? "crosshair" : "default" }}>
+        <div className={"visionneuse planche" + (annoter ? " en-annotation" : "")} onClick={placerEpingle}>
           <DessinTechnique element={element} numeroDossier={numeroDossier} revision={lettre} />
-          {element.annotations.map((a, i) => (
-            <span key={a.id} className="epingle" style={{ left: a.x * 100 + "%", top: a.y * 100 + "%" }} title={a.texte}>
+          {element.annotations.map((annotation, i) => (
+            <span key={annotation.id} className="epingle" style={{ left: annotation.x * 100 + "%", top: annotation.y * 100 + "%" }} title={annotation.texte}>
               {i + 1}
             </span>
           ))}
           {position && (
-            <span className="epingle" style={{ left: position.x * 100 + "%", top: position.y * 100 + "%", background: "#fff", color: "#140d09" }}>
+            <span className="epingle nouvelle" style={{ left: position.x * 100 + "%", top: position.y * 100 + "%" }}>
               +
             </span>
           )}
         </div>
       ) : (
-        <div className="visionneuse sombre">
+        <div className="visionneuse salle">
           <Rendu3D element={element} />
           <span className="cartouche">Glisser pour tourner, molette ou pincement pour zoomer</span>
         </div>
       )}
 
       {position && (
-        <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+        <div className="saisie-note">
           <input className="saisie" placeholder="Votre note sur ce point du dessin" value={note} onChange={(e) => setNote(e.target.value)} autoFocus />
-          <button className="bouton cuivre" onClick={enregistrer} disabled={note.trim() === ""}>
+          <button className="bouton accent" onClick={enregistrer} disabled={note.trim() === ""}>
             Ajouter
           </button>
         </div>
       )}
 
       {element.annotations.length > 0 && (
-        <div style={{ marginTop: 12 }}>
-          {element.annotations.map((a, i) => (
-            <div key={a.id} className="rang">
-              <span className="epingle" style={{ position: "static", transform: "none", flex: "none" }}>
-                {i + 1}
-              </span>
+        <div className="liste-notes">
+          {element.annotations.map((annotation, i) => (
+            <div key={annotation.id} className="rang">
+              <span className="epingle dans-liste">{i + 1}</span>
               <div className="quoi">
-                {a.texte}
+                {annotation.texte}
                 <small>
-                  {a.auteur}, révision {a.revision}
+                  {annotation.auteur}, révision {annotation.revision}
                 </small>
               </div>
             </div>

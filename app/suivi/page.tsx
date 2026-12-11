@@ -7,28 +7,27 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useDemo } from "@/components/EtatDemo";
-import { EtatStatut, Personne } from "@/components/Petits";
+import { EtatStatut } from "@/components/interface/Etat";
+import Personne from "@/components/interface/Personne";
+import TitrePage from "@/components/interface/TitrePage";
 
 export default function PageSuivi() {
   const { dossiers } = useDemo();
   const router = useRouter();
   const [code, setCode] = useState("");
+  const codePropre = code.trim().toUpperCase();
 
   function ouvrir() {
-    const propre = code.trim().toUpperCase();
-    if (propre !== "") {
-      router.push("/suivi/" + propre);
+    if (codePropre !== "") {
+      router.push("/suivi/" + codePropre);
     }
   }
 
   return (
     <>
-      <div className="titre-page">
-        <div>
-          <h1>Suivi client</h1>
-          <p>Le concepteur ou le musée suit ses éléments, approuve les dessins et accepte les change orders, sans créer de compte.</p>
-        </div>
-      </div>
+      <TitrePage titre="Suivi client">
+        Le concepteur ou le musée suit ses éléments, approuve les dessins et accepte les change orders, sans créer de compte.
+      </TitrePage>
 
       <div className="deux-colonnes">
         <section className="bloc verre">
@@ -36,9 +35,19 @@ export default function PageSuivi() {
           <p className="aide">Le code de suivi arrive dans le courriel de confirmation de la demande.</p>
           <label className="champ">
             Code de suivi
-            <input className="saisie" value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => e.key === "Enter" && ouvrir()} placeholder="Ex. : MAREE-4172" />
+            <input
+              className="saisie"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  ouvrir();
+                }
+              }}
+              placeholder="Ex. : MAREE-4172"
+            />
           </label>
-          <button className="bouton blanc" onClick={ouvrir} disabled={code.trim() === ""}>
+          <button className="bouton blanc" onClick={ouvrir} disabled={codePropre === ""}>
             Ouvrir le suivi
           </button>
         </section>
@@ -46,16 +55,16 @@ export default function PageSuivi() {
         <section className="bloc verre">
           <h2>Codes de la démo</h2>
           <p className="aide">Raccourcis vers chaque dossier fictif, tel que le client le voit.</p>
-          {dossiers.map((d) => (
-            <Link key={d.id} href={"/suivi/" + d.codeSuivi} className="rang">
-              <Personne nom={d.client.nom} />
+          {dossiers.map((dossier) => (
+            <Link key={dossier.id} href={"/suivi/" + dossier.codeSuivi} className="rang">
+              <Personne nom={dossier.client.nom} />
               <div className="quoi">
-                <strong>{d.titre}</strong>
+                <strong>{dossier.titre}</strong>
                 <small>
-                  {d.client.nom}, code {d.codeSuivi}
+                  {dossier.client.nom}, code <span className="code">{dossier.codeSuivi}</span>
                 </small>
               </div>
-              <EtatStatut statut={d.statut} />
+              <EtatStatut statut={dossier.statut} />
             </Link>
           ))}
         </section>
